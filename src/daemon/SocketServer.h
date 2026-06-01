@@ -49,11 +49,15 @@ namespace SDDM {
         void informationMessage(QLocalSocket *socket, const QString &message);
         void loginFailed(QLocalSocket *socket);
         void loginSucceeded(QLocalSocket *socket);
+        void fingerprintStatus(QLocalSocket *socket, const QString &message);
 
     signals:
         void login(QLocalSocket *socket,
                    const QString &user, const QString &password,
                    const Session &session);
+        void fingerprintLogin(QLocalSocket *socket,
+                              const QString &user,
+                              const Session &session);
         void connected();
 
     private:

@@ -58,6 +58,11 @@ namespace SDDM {
         m_greeter = on;
     }
 
+    void Backend::setFingerprint(bool on) {
+        // Base does nothing; overridden by fingerprint-aware backends
+        Q_UNUSED(on);
+    }
+
     bool Backend::openSession() {
         QProcessEnvironment env = m_app->session()->processEnvironment();
         struct passwd *pw;

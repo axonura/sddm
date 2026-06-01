@@ -26,6 +26,7 @@ namespace SDDM {
     enum class GreeterMessages {
         Connect = 0,
         Login,
+        FingerprintLogin,
         PowerOff,
         Reboot,
         Suspend,
@@ -39,6 +40,7 @@ namespace SDDM {
         LoginSucceeded,
         LoginFailed,
         InformationMessage,
+        FingerprintStatus,
     };
 
     enum Capability {
@@ -47,7 +49,8 @@ namespace SDDM {
         Reboot = 0x0002,
         Suspend = 0x0004,
         Hibernate = 0x0008,
-        HybridSleep = 0x0010
+        HybridSleep = 0x0010,
+        Fingerprint = 0x0020
     };
 
     Q_DECLARE_FLAGS(Capabilities, Capability)

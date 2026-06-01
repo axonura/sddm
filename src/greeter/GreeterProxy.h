@@ -38,6 +38,7 @@ namespace SDDM {
         Q_PROPERTY(bool     canSuspend      READ canSuspend     NOTIFY canSuspendChanged)
         Q_PROPERTY(bool     canHibernate    READ canHibernate   NOTIFY canHibernateChanged)
         Q_PROPERTY(bool     canHybridSleep  READ canHybridSleep NOTIFY canHybridSleepChanged)
+        Q_PROPERTY(bool     canFingerprint  READ canFingerprint NOTIFY canFingerprintChanged)
 
     public:
         explicit GreeterProxy(const QString &socket, QObject *parent = 0);
@@ -50,6 +51,7 @@ namespace SDDM {
         bool canSuspend() const;
         bool canHibernate() const;
         bool canHybridSleep() const;
+        bool canFingerprint() const;
 
         bool isConnected() const;
 
@@ -63,6 +65,7 @@ namespace SDDM {
         void hybridSleep();
 
         void login(const QString &user, const QString &password, const int sessionIndex) const;
+        void fingerprintLogin(const QString &user, const int sessionIndex) const;
 
     private slots:
         void connected();
@@ -82,6 +85,8 @@ namespace SDDM {
         void socketDisconnected();
         void loginFailed();
         void loginSucceeded();
+        void canFingerprintChanged(bool canFingerprint);
+        void fingerprintStatus(const QString &message);
 
     private:
         GreeterProxyPrivate *d { nullptr };

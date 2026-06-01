@@ -214,15 +214,22 @@ namespace SDDM {
         delete m_pam;
     }
 
+    void PamBackend::setFingerprint(bool on) {
+        m_fingerprint = on;
+    }
+
     bool PamBackend::start(const QString &user) {
         bool result;
 
         QString service = QStringLiteral("sddm");
 
-        if (user == QStringLiteral("sddm") && m_greeter)
+        if (m_fingerprint) {
+            service = QStringLiteral("sddm-fingerprint");
+        } else if (user == QStringLiteral("sddm") && m_greeter) {
             service = QStringLiteral("sddm-greeter");
-        else if (m_autologin)
+        } else if (m_autologin) {
             service = QStringLiteral("sddm-autologin");
+        }
         result = m_pam->start(service, user);
 
         if (!result)

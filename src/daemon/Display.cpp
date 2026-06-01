@@ -154,6 +154,7 @@ namespace SDDM {
 
         // connect login signal
         connect(m_socketServer, &SocketServer::login, this, &Display::login);
+        connect(m_socketServer, &SocketServer::fingerprintLogin, this, &Display::fingerprintLogin);
 
         // connect login result signals
         connect(this, &Display::loginFailed, m_socketServer, &SocketServer::loginFailed);
@@ -344,6 +345,20 @@ namespace SDDM {
         startAuth(user, password, session);
     }
 
+    void Display::fingerprintLogin(QLocalSocket *socket,
+                                   const QString &user,
+                                   const Session &session) {
+        m_socket = socket;
+
+        if (user == QLatin1String("sddm")) {
+            emit loginFailed(m_socket);
+            return;
+        }
+
+        m_fingerprintAuth = true;
+        startAuth(user, QString(), session);
+    }
+
     QString Display::findGreeterTheme() const {
         QString themeName = mainConfig.Theme.Current.get();
 
@@ -390,6 +405,11 @@ namespace SDDM {
         if (m_auth->isActive()) {
             qWarning() << "Existing authentication ongoing, aborting";
             return false;
+        }
+
+        // Read fingerprint status from configuration
+        if (m_fingerprintAuth) {
+            m_auth->setFingerprint(true);
         }
 
         m_passPhrase = password;
@@ -481,6 +501,7 @@ namespace SDDM {
     }
 
     void Display::slotAuthenticationFinished(const QString &user, bool success) {
+        m_fingerprintAuth = false;
         if (m_auth->autologin() && !success) {
             handleAutologinFailure();
             return;

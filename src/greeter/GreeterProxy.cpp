@@ -1,23 +1,3 @@
-/***************************************************************************
-* Copyright (c) 2015 Pier Luigi Fiorini <pierluigi.fiorini@gmail.com>
-* Copyright (c) 2013 Abdurrahman AVCI <abdurrahmanavci@gmail.com>
-*
-* This program is free software; you can redistribute it and/or modify
-* it under the terms of the GNU General Public License as published by
-* the Free Software Foundation; either version 2 of the License, or
-* (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the
-* Free Software Foundation, Inc.,
-* 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
-***************************************************************************/
-
 #include "GreeterProxy.h"
 
 #include "Configuration.h"
@@ -38,6 +18,7 @@ namespace SDDM {
         bool canSuspend { false };
         bool canHibernate { false };
         bool canHybridSleep { false };
+        bool canFingerprint { false };
     };
 
     GreeterProxy::GreeterProxy(const QString &socket, QObject *parent) : QObject(parent), d(new GreeterProxyPrivate()) {
@@ -84,6 +65,10 @@ namespace SDDM {
         return d->canHybridSleep;
     }
 
+    bool GreeterProxy::canFingerprint() const {
+        return d->canFingerprint;
+    }
+
     bool GreeterProxy::isConnected() const {
         return d->socket->state() == QLocalSocket::ConnectedState;
     }
@@ -125,6 +110,19 @@ namespace SDDM {
         QString name = d->sessionModel->data(index, SessionModel::FileRole).toString();
         Session session(type, name);
         SocketWriter(d->socket) << quint32(GreeterMessages::Login) << user << password << session;
+    }
+
+    void GreeterProxy::fingerprintLogin(const QString &user, const int sessionIndex) const {
+        if (!d->sessionModel) {
+            qCritical() << "Session model is not set.";
+            return;
+        }
+
+        QModelIndex index = d->sessionModel->index(sessionIndex, 0);
+        Session::Type type = static_cast<Session::Type>(d->sessionModel->data(index, SessionModel::TypeRole).toInt());
+        QString name = d->sessionModel->data(index, SessionModel::FileRole).toString();
+        Session session(type, name);
+        SocketWriter(d->socket) << quint32(GreeterMessages::FingerprintLogin) << user << session;
     }
 
     void GreeterProxy::connected() {
@@ -170,6 +168,7 @@ namespace SDDM {
                     d->canSuspend = capabilities & Capability::Suspend;
                     d->canHibernate = capabilities & Capability::Hibernate;
                     d->canHybridSleep = capabilities & Capability::HybridSleep;
+                    d->canFingerprint = capabilities & Capability::Fingerprint;
 
                     // emit signals
                     emit canPowerOffChanged(d->canPowerOff);
@@ -177,6 +176,7 @@ namespace SDDM {
                     emit canSuspendChanged(d->canSuspend);
                     emit canHibernateChanged(d->canHibernate);
                     emit canHybridSleepChanged(d->canHybridSleep);
+                    emit canFingerprintChanged(d->canFingerprint);
                 }
                 break;
                 case DaemonMessages::HostName: {
@@ -212,6 +212,14 @@ namespace SDDM {
 
                     qDebug() << "Information Message received from daemon: " << message;
                     emit informationMessage(message);
+                }
+                break;
+                case DaemonMessages::FingerprintStatus: {
+                    QString message;
+                    input >> message;
+
+                    qDebug() << "FingerprintStatus received from daemon: " << message;
+                    emit fingerprintStatus(message);
                 }
                 break;
                 default: {

@@ -111,6 +111,10 @@ namespace SDDM {
             m_backend->setDisplayServer(true);
         }
 
+        if ((pos = args.indexOf(QStringLiteral("--fingerprint"))) >= 0) {
+            m_backend->setFingerprint(true);
+        }
+
         if ((pos = args.indexOf(QStringLiteral("--autologin"))) >= 0) {
             m_backend->setAutologin(true);
         }

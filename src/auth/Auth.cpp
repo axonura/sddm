@@ -68,6 +68,7 @@ namespace SDDM {
         QByteArray cookie { };
         bool autologin { false };
         bool greeter { false };
+        bool fingerprint { false };
         QProcessEnvironment environment { };
         qint64 id { 0 };
         static qint64 lastId;
@@ -281,6 +282,10 @@ namespace SDDM {
         return d->greeter;
     }
 
+    bool Auth::fingerprint() const {
+        return d->fingerprint;
+    }
+
     const QByteArray& Auth::cookie() const {
         return d->cookie;
     }
@@ -342,6 +347,14 @@ namespace SDDM {
         }
     }
 
+    void Auth::setFingerprint(bool on)
+    {
+        if (on != d->fingerprint) {
+            d->fingerprint = on;
+            Q_EMIT fingerprintChanged();
+        }
+    }
+
     void Auth::setDisplayServerCommand(const QString &command)
     {
         if (d->displayServerCmd != command) {
@@ -381,6 +394,8 @@ namespace SDDM {
             args << QStringLiteral("--display-server") << d->displayServerCmd;
         if (d->greeter)
             args << QStringLiteral("--greeter");
+        if (d->fingerprint)
+            args << QStringLiteral("--fingerprint");
         d->child->start(QStringLiteral("%1/sddm-helper").arg(QStringLiteral(LIBEXEC_INSTALL_DIR)), args);
     }
 

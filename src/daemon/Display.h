@@ -72,6 +72,9 @@ namespace SDDM {
         void login(QLocalSocket *socket,
                    const QString &user, const QString &password,
                    const Session &session);
+        void fingerprintLogin(QLocalSocket *socket,
+                              const QString &user,
+                              const Session &session);
         void displayServerStarted();
 
     signals:
@@ -101,6 +104,7 @@ namespace SDDM {
         QString m_passPhrase;
         QString m_sessionName;
         QString m_reuseSessionId;
+        bool m_fingerprintAuth { false };
 
         Session m_autologinSession;
 

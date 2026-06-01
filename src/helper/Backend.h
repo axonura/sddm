@@ -34,10 +34,12 @@ namespace SDDM {
         * The method chooses the most suitable one for the current system.
         */
         static Backend *get(HelperApp *parent);
+        static Backend *getFingerprint(HelperApp *parent);
 
         void setAutologin(bool on = true);
         void setDisplayServer(bool on = true);
         void setGreeter(bool on = true);
+        void setFingerprint(bool on = true);
 
     public slots:
         virtual bool start(const QString &user = QString()) = 0;

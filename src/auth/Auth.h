@@ -53,6 +53,7 @@ namespace SDDM {
         // not setting NOTIFY for the properties - they should be set only once before calling start
         Q_PROPERTY(bool autologin READ autologin WRITE setAutologin NOTIFY autologinChanged)
         Q_PROPERTY(bool greeter READ isGreeter WRITE setGreeter NOTIFY greeterChanged)
+        Q_PROPERTY(bool fingerprint READ fingerprint WRITE setFingerprint NOTIFY fingerprintChanged)
         Q_PROPERTY(bool verbose READ verbose WRITE setVerbose NOTIFY verboseChanged)
         Q_PROPERTY(QByteArray cookie READ cookie WRITE setCookie NOTIFY cookieChanged)
         Q_PROPERTY(QString user READ user WRITE setUser NOTIFY userChanged)
@@ -133,6 +134,13 @@ namespace SDDM {
         void setGreeter(bool on = true);
 
         /**
+         * Set mode to fingerprint authentication
+         * This will use the fingerprint backend instead of PAM
+         */
+        bool fingerprint() const;
+        void setFingerprint(bool on = true);
+
+        /**
         * Forwards the output of the underlying authenticator to the current process
         * @param on true if should forward the output
         */
@@ -176,6 +184,7 @@ namespace SDDM {
     Q_SIGNALS:
         void autologinChanged();
         void greeterChanged();
+        void fingerprintChanged();
         void verboseChanged();
         void cookieChanged();
         void userChanged();

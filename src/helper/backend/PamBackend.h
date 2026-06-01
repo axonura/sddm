@@ -70,9 +70,12 @@ namespace SDDM {
 
         virtual QString userName();
 
+        void setFingerprint(bool on);
+
     private:
         PamData *m_data { nullptr };
         PamHandle *m_pam { nullptr };
+        bool m_fingerprint { false };
     };
 }
 

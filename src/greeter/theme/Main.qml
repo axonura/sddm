@@ -84,18 +84,20 @@ Rectangle {
                 name: (model.realName === "") ? model.name : model.realName
                 icon: model.icon
                 showPassword: model.needsPassword
+                hasFingerprint: sddm.canFingerprint
 
                 focus: (listView.currentIndex === index) ? true : false
                 state: (listView.currentIndex === index) ? "active" : ""
 
                 onLogin: sddm.login(model.name, password, sessionIndex);
-
+                onFingerprintLogin: sddm.fingerprintLogin(model.name, sessionIndex);
                 MouseArea {
                     anchors.fill: parent
                     onClicked: {
                         listView.currentIndex = index;
                         listView.focus = true;
                     }
+                }
                 }
             }
         }

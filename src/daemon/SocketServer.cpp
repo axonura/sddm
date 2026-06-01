@@ -21,6 +21,7 @@
 #include "SocketServer.h"
 
 #include "DaemonApp.h"
+#include "Configuration.h"
 #include "Messages.h"
 #include "PowerManager.h"
 #include "SocketWriter.h"
@@ -122,7 +123,10 @@ namespace SDDM {
                     qDebug() << "Message received from greeter: Connect";
 
                     // send capabilities
-                    SocketWriter(socket) << quint32(DaemonMessages::Capabilities) << quint32(daemonApp->powerManager()->capabilities());
+                    quint32 caps = daemonApp->powerManager()->capabilities();
+                    if (mainConfig.Fingerprint.Enable.get())
+                        caps |= Capability::Fingerprint;
+                    SocketWriter(socket) << quint32(DaemonMessages::Capabilities) << caps;
 
                     // send host name
                     SocketWriter(socket) << quint32(DaemonMessages::HostName) << daemonApp->hostName();
@@ -142,6 +146,16 @@ namespace SDDM {
 
                     // emit signal
                     emit login(socket, user, password, session);
+                }
+                break;
+                case GreeterMessages::FingerprintLogin: {
+                    qDebug() << "Message received from greeter: FingerprintLogin";
+
+                    QString user, filename;
+                    Session session;
+                    input >> user >> session;
+
+                    emit fingerprintLogin(socket, user, session);
                 }
                 break;
                 case GreeterMessages::PowerOff: {
@@ -202,5 +216,9 @@ namespace SDDM {
 
     void SocketServer::informationMessage(QLocalSocket *socket, const QString &message) {
         SocketWriter(socket) << quint32(DaemonMessages::InformationMessage) << message;
+    }
+
+    void SocketServer::fingerprintStatus(QLocalSocket *socket, const QString &message) {
+        SocketWriter(socket) << quint32(DaemonMessages::FingerprintStatus) << message;
     }
 }
