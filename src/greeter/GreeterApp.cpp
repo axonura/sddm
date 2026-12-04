@@ -51,6 +51,8 @@
 
 static const QEvent::Type StartupEventType = static_cast<QEvent::Type>(QEvent::registerEventType());
 
+int errorCode = 0;
+bool session = false;
 namespace SDDM {
     GreeterApp::GreeterApp(QObject *parent)
         : QObject(parent)
@@ -215,7 +217,10 @@ namespace SDDM {
 
             qWarning() << "Fallback to embedded theme";
             view->rootContext()->setContextProperty(QStringLiteral("__sddm_errors"), errors);
-            view->setSource(QUrl(QStringLiteral("qrc:/theme/Main.qml")));
+            //if (!errorCode && session)
+                view->setSource(QUrl(QStringLiteral("qrc:/theme/Main.qml")));
+            //else
+            //    view->setSource(QUrl(QStringLiteral("qrc:/theme/Error.qml")));
         });
 
         // set main script as source

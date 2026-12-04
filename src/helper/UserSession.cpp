@@ -43,6 +43,8 @@
 #include <login_cap.h>
 #endif
 
+int exitCode;
+bool session;
 namespace SDDM {
     UserSession::UserSession(HelperApp *parent)
         : QProcess(parent)
@@ -56,6 +58,11 @@ namespace SDDM {
     bool UserSession::start() {
         auto helper = qobject_cast<HelperApp*>(parent());
         QProcessEnvironment env = processEnvironment();
+
+        connect(this, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [](int code, QProcess::ExitStatus exitStatus) {
+            ::exitCode = exitStatus;
+            Q_UNUSED(code);
+        });
 
         bool isWaylandGreeter = false;
 
@@ -131,6 +138,7 @@ namespace SDDM {
             qCritical() << "Unable to run user session: unknown session type";
         }
 
+        session = true;
         const bool started = waitForStarted();
         m_cachedProcessId = processId();
         if (started) {
@@ -145,6 +153,7 @@ namespace SDDM {
 
     void UserSession::stop()
     {
+        ::session = false;
         if (state() != QProcess::NotRunning) {
             terminate();
             const bool isGreeter = processEnvironment().value(QStringLiteral("XDG_SESSION_CLASS")) == QLatin1String("greeter");
